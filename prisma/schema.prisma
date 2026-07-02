@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  TECHNICIAN
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BANNED
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  PAID
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentProvider {
+  STRIPE
+  SSLCOMMERZ
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  password  String
+  phone     String?
+  address   String?
+  role      UserRole   @default(CUSTOMER)
+  status    UserStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  technicianProfile TechnicianProfile?
+  bookings          Booking[]
+  payments          Payment[]
+  reviews           Review[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model TechnicianProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  bio             String?
+  experienceYears Int      @default(0)
+  hourlyRate      Float    @default(0)
+  city            String
+  serviceArea     String?
+  skills          String[]
+  avgRating       Float    @default(0)
+  totalReviews    Int      @default(0)
+  isAvailable     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services       Service[]
+  availabilities Availability[]
+  bookings       Booking[]
+  reviews        Review[]
+
+  @@index([city])
+  @@index([avgRating])
+  @@map("technician_profiles")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  icon        String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  services Service[]
+
+  @@map("categories")
+}
+
+model Service {
+  id              String   @id @default(uuid())
+  title           String
+  description     String
+  price           Float
+  durationMinutes Int      @default(60)
+  isActive        Boolean  @default(true)
+  categoryId      String
+  technicianId    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category   Category          @relation(fields: [categoryId], references: [id])
+  technician TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+  bookings   Booking[]
+
+  @@index([categoryId])
+  @@index([technicianId])
+  @@index([price])
+  @@map("services")
+}
+
+// dayOfWeek: 0 = sunday ... 6 = saturday
+model Availability {
+  id           String   @id @default(uuid())
+  technicianId String
+  dayOfWeek    Int
+  startTime    String
+  endTime      String
+  createdAt    DateTime @default(now())
+
+  technician TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  @@unique([technicianId, dayOfWeek, startTime])
+  @@map("availabilities")
+}
+
+model Booking {
+  id           String        @id @default(uuid())
+  customerId   String
+  technicianId String
+  serviceId    String
+  scheduledAt  DateTime
+  address      String
+  note         String?
+  price        Float
+  status       BookingStatus @default(REQUESTED)
+  cancelReason String?
+  completedAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  customer   User              @relation(fields: [customerId], references: [id])
+  technician TechnicianProfile @relation(fields: [technicianId], references: [id])
+  service    Service           @relation(fields: [serviceId], references: [id])
+  payment    Payment?
+  review     Review?
+
+  @@index([customerId])
+  @@index([technicianId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model Payment {
+  id               String          @id @default(uuid())
+  transactionId    String          @unique
+  bookingId        String          @unique
+  customerId       String
+  amount           Float
+  currency         String          @default("BDT")
+  provider         PaymentProvider
+  status           PaymentStatus   @default(PENDING)
+  gatewaySessionId String?
+  gatewayPaymentId String?
+  paidAt           DateTime?
+  failReason       String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer User    @relation(fields: [customerId], references: [id])
+
+  @@index([customerId])
+  @@index([status])
+  @@map("payments")
+}
+
+model Review {
+  id           String   @id @default(uuid())
+  bookingId    String   @unique
+  customerId   String
+  technicianId String
+  rating       Int
+  comment      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  booking    Booking           @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer   User              @relation(fields: [customerId], references: [id])
+  technician TechnicianProfile @relation(fields: [technicianId], references: [id], onDelete: Cascade)
+
+  @@index([technicianId])
+  @@map("reviews")
+}
