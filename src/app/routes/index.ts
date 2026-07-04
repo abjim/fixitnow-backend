@@ -1,5 +1,9 @@
 import { Router } from 'express';
 import { AuthRoutes } from '../modules/auth/auth.route';
+import {
+  BookingRoutes,
+  TechnicianBookingRoutes,
+} from '../modules/booking/booking.route';
 import { CategoryRoutes } from '../modules/category/category.route';
 import {
   ServiceRoutes,
@@ -39,8 +43,16 @@ const moduleRoutes = [
     route: TechnicianServiceRoutes,
   },
   {
+    path: '/technician/bookings',
+    route: TechnicianBookingRoutes,
+  },
+  {
     path: '/technician',
     route: TechnicianDashboardRoutes,
+  },
+  {
+    path: '/bookings',
+    route: BookingRoutes,
   },
 ];
 
