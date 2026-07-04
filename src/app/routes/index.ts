@@ -5,6 +5,7 @@ import {
   TechnicianBookingRoutes,
 } from '../modules/booking/booking.route';
 import { CategoryRoutes } from '../modules/category/category.route';
+import { ReviewRoutes } from '../modules/review/review.route';
 import {
   ServiceRoutes,
   TechnicianServiceRoutes,
@@ -53,6 +54,10 @@ const moduleRoutes = [
   {
     path: '/bookings',
     route: BookingRoutes,
+  },
+  {
+    path: '/reviews',
+    route: ReviewRoutes,
   },
 ];
 
