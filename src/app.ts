@@ -7,7 +7,14 @@ import router from './app/routes';
 
 const app: Application = express();
 
+// stripe webhook need raw body, so this must be before express.json()
+app.use(
+  '/api/payments/webhook/stripe',
+  express.raw({ type: 'application/json' }),
+);
+
 app.use(express.json());
+app.use(express.urlencoded({ extended: true })); // for sslcommerz callback
 app.use(cookieParser());
 app.use(
   cors({
