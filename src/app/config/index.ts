@@ -21,4 +21,9 @@ export default {
     currency: process.env.STRIPE_CURRENCY || 'usd',
     bdt_to_usd_rate: Number(process.env.BDT_TO_USD_RATE) || 120,
   },
+  ssl: {
+    store_id: process.env.SSL_STORE_ID as string,
+    store_password: process.env.SSL_STORE_PASSWORD as string,
+    is_live: process.env.SSL_IS_LIVE === 'true',
+  },
 };
