@@ -3,7 +3,7 @@ import { CategoryControllers } from './category.controller';
 
 const router = Router();
 
-// TODO: create, update, delete category (admin)
+// create/update/delete category is in admin routes
 router.get('/', CategoryControllers.getAllCategories);
 router.get('/:id', CategoryControllers.getSingleCategory);
 
