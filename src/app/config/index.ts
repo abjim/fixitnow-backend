@@ -13,4 +13,12 @@ export default {
     refresh_secret: process.env.JWT_REFRESH_SECRET as string,
     refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN || '30d',
   },
+  server_url: process.env.SERVER_URL,
+  stripe: {
+    secret_key: process.env.STRIPE_SECRET_KEY as string,
+    webhook_secret: process.env.STRIPE_WEBHOOK_SECRET as string,
+    // stripe dont support BDT so amount is converted to usd
+    currency: process.env.STRIPE_CURRENCY || 'usd',
+    bdt_to_usd_rate: Number(process.env.BDT_TO_USD_RATE) || 120,
+  },
 };
