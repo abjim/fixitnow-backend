@@ -9,6 +9,18 @@ import {
   cancellableStatuses,
 } from './booking.constant';
 
+// technician slots are saved in bd time (UTC+6)
+const BD_OFFSET = 6 * 60 * 60 * 1000;
+
+const getBdDayAndTime = (date: Date) => {
+  const bdDate = new Date(date.getTime() + BD_OFFSET);
+
+  return {
+    day: bdDate.getUTCDay(),
+    time: bdDate.toISOString().slice(11, 16),
+  };
+};
+
 const bookingInclude = {
   service: {
     select: {
@@ -74,8 +86,7 @@ const createBooking = async (
   // console.log(slots);
 
   if (slots.length > 0) {
-    const day = start.getUTCDay();
-    const time = start.toISOString().slice(11, 16);
+    const { day, time } = getBdDayAndTime(start);
 
     const isAvailable = slots.some(
       (slot) =>
