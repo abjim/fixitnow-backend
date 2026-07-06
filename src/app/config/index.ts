@@ -13,6 +13,10 @@ export default {
     refresh_secret: process.env.JWT_REFRESH_SECRET as string,
     refresh_expires_in: process.env.JWT_REFRESH_EXPIRES_IN || '30d',
   },
+  admin: {
+    email: process.env.ADMIN_EMAIL,
+    password: process.env.ADMIN_PASSWORD,
+  },
   server_url: process.env.SERVER_URL,
   stripe: {
     secret_key: process.env.STRIPE_SECRET_KEY as string,
