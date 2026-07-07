@@ -1,0 +1,601 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "FixItNow API",
+    "version": "1.0.0",
+    "description": "API documentation for FixItNow home service booking backend"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register user",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Rifat Karim",
+                "email": "rifat@gmail.com",
+                "password": "123456",
+                "phone": "01715556677",
+                "role": "CUSTOMER"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "User registered" },
+          "400": { "description": "Validation error" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "email": "customer@fixitnow.com",
+                "password": "Customer@123"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login success" },
+          "401": { "description": "Wrong email or password" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Auth"],
+        "summary": "Get logged in user",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/auth/change-password": {
+      "patch": {
+        "tags": ["Auth"],
+        "summary": "Change password",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "oldPassword": "Customer@123",
+                "newPassword": "Customer@1234"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/users/profile": {
+      "patch": {
+        "tags": ["Auth"],
+        "summary": "Update my profile",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Tanvir Ahmed",
+                "address": "Dhanmondi, Dhaka"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": ["Category"],
+        "summary": "Get all categories",
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/services": {
+      "get": {
+        "tags": ["Service"],
+        "summary": "Get all services",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "schema": { "type": "string" }, "description": "category slug" },
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "minPrice", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxPrice", "in": "query", "schema": { "type": "number" } },
+          { "name": "page", "in": "query", "schema": { "type": "number" } },
+          { "name": "limit", "in": "query", "schema": { "type": "number" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/services/{id}": {
+      "get": {
+        "tags": ["Service"],
+        "summary": "Get single service",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/api/technicians": {
+      "get": {
+        "tags": ["Technician"],
+        "summary": "Get all technicians",
+        "parameters": [
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "minRating", "in": "query", "schema": { "type": "number" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/technicians/{id}": {
+      "get": {
+        "tags": ["Technician"],
+        "summary": "Get technician profile with services and reviews",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/bookings": {
+      "post": {
+        "tags": ["Booking"],
+        "summary": "Create booking (customer)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "serviceId": "service id here",
+                "scheduledAt": "2027-01-10T05:00:00.000Z",
+                "address": "House 12, Road 5, Dhanmondi",
+                "note": "kitchen pipe leaking"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Booking created" },
+          "400": { "description": "Validation error or technician not available" }
+        }
+      },
+      "get": {
+        "tags": ["Booking"],
+        "summary": "Get my bookings (customer)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/bookings/{id}": {
+      "get": {
+        "tags": ["Booking"],
+        "summary": "Get booking details",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/bookings/{id}/cancel": {
+      "patch": {
+        "tags": ["Booking"],
+        "summary": "Cancel booking",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": { "cancelReason": "not needed anymore" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/payments/create": {
+      "post": {
+        "tags": ["Payment"],
+        "summary": "Create payment for accepted booking",
+        "description": "provider can be SSLCOMMERZ or STRIPE. open the paymentUrl from response to pay",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "bookingId": "booking id here",
+                "provider": "SSLCOMMERZ"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Payment session created" }
+        }
+      }
+    },
+    "/api/payments/confirm": {
+      "post": {
+        "tags": ["Payment"],
+        "summary": "Confirm payment",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "transactionId": "FIX-1751600000000-4A9C21",
+                "valId": "only for sslcommerz"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/payments": {
+      "get": {
+        "tags": ["Payment"],
+        "summary": "Payment history",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/payments/{id}": {
+      "get": {
+        "tags": ["Payment"],
+        "summary": "Get single payment",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/reviews": {
+      "post": {
+        "tags": ["Review"],
+        "summary": "Create review (after booking completed)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "bookingId": "booking id here",
+                "rating": 5,
+                "comment": "good work"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Review created" }
+        }
+      }
+    },
+    "/api/reviews/technician/{technicianId}": {
+      "get": {
+        "tags": ["Review"],
+        "summary": "Get reviews of a technician",
+        "parameters": [
+          { "name": "technicianId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/technician/profile": {
+      "get": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Get my technician profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      },
+      "put": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Update technician profile",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "bio": "plumber with 6 years experience",
+                "experienceYears": 6,
+                "hourlyRate": 500,
+                "city": "Dhaka",
+                "skills": ["pipe fitting", "leak repair"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/technician/availability": {
+      "put": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Set weekly availability",
+        "description": "dayOfWeek 0 = sunday, 6 = saturday. old slots will be replaced",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "slots": [
+                  { "dayOfWeek": 0, "startTime": "09:00", "endTime": "18:00" },
+                  { "dayOfWeek": 1, "startTime": "09:00", "endTime": "18:00" }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/technician/services": {
+      "get": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Get my services",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      },
+      "post": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Create service",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "title": "Bathroom Fitting",
+                "description": "Shower, tap and basin fitting work",
+                "price": 1200,
+                "durationMinutes": 120,
+                "categoryId": "category id here"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Service created" }
+        }
+      }
+    },
+    "/api/technician/services/{id}": {
+      "patch": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Update service",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": { "price": 1000 }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      },
+      "delete": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Delete service",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/technician/bookings": {
+      "get": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Get bookings of technician",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/technician/bookings/{id}": {
+      "patch": {
+        "tags": ["Technician Dashboard"],
+        "summary": "Update booking status",
+        "description": "status: ACCEPTED, DECLINED, IN_PROGRESS, COMPLETED",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": { "status": "ACCEPTED" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" },
+          "400": { "description": "Invalid status change" }
+        }
+      }
+    },
+    "/api/admin/stats": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Dashboard stats",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Get all users",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/admin/users/{id}": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Ban / unban user",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": { "status": "BANNED" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/admin/bookings": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Get all bookings",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    },
+    "/api/admin/categories": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Get all categories",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      },
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Create category",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "name": "Pest Control",
+                "description": "cockroach and termite control"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Category created" }
+        }
+      }
+    },
+    "/api/admin/categories/{id}": {
+      "patch": {
+        "tags": ["Admin"],
+        "summary": "Update category",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": { "description": "updated description" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      },
+      "delete": {
+        "tags": ["Admin"],
+        "summary": "Delete category",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Success" }
+        }
+      }
+    }
+  }
+}
