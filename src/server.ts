@@ -10,7 +10,10 @@ async function main() {
   });
 }
 
-main();
+// vercel runs the app by itself, no need to listen there
+if (!process.env.VERCEL) {
+  main();
+}
 
 process.on('unhandledRejection', (err) => {
   console.log('unhandledRejection detected, shutting down the server...', err);
@@ -26,3 +29,5 @@ process.on('uncaughtException', (err) => {
   console.log('uncaughtException detected, shutting down...', err);
   process.exit(1);
 });
+
+export default app;
