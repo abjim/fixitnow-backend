@@ -34,6 +34,7 @@ const bookingInclude = {
   technician: {
     select: {
       id: true,
+      userId: true,
       city: true,
       avgRating: true,
       user: { select: { id: true, name: true, phone: true, email: true } },
@@ -214,7 +215,7 @@ const getTechnicianBookings = async (
 const getSingleBooking = async (user: TAuthUser, bookingId: string) => {
   const booking = await prisma.booking.findUnique({
     where: { id: bookingId },
-    include: { ...bookingInclude, technician: { include: { user: true } } },
+    include: bookingInclude,
   });
 
   if (!booking) {

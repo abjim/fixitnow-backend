@@ -15,7 +15,10 @@ const createPayment = catchAsync(async (req, res) => {
 });
 
 const confirmPayment = catchAsync(async (req, res) => {
-  const result = await PaymentServices.confirmPayment(req.body);
+  const result = await PaymentServices.confirmPayment(
+    req.body,
+    req.user.userId,
+  );
 
   sendResponse(res, {
     statusCode: 200,

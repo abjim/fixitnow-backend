@@ -187,16 +187,20 @@ const createPayment = async (
   };
 };
 
-const confirmPayment = async (payload: {
-  transactionId: string;
-  valId?: string;
-}) => {
+const confirmPayment = async (
+  payload: { transactionId: string; valId?: string },
+  customerId?: string, // gateway callbacks dont have customerId
+) => {
   const payment = await prisma.payment.findUnique({
     where: { transactionId: payload.transactionId },
   });
 
   if (!payment) {
     throw new AppError(404, 'Payment not found');
+  }
+
+  if (customerId && payment.customerId !== customerId) {
+    throw new AppError(403, 'This is not your payment');
   }
 
   if (payment.status === PaymentStatus.COMPLETED) {
