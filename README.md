@@ -4,9 +4,10 @@ FixItNow is a home service booking platform. Customers can find technicians (plu
 
 This is the backend part of the project (Assignment 4).
 
-## Links
+## Live Link
 
-- API Docs (Swagger): http://localhost:5000/api-docs
+- Live API: https://fixitnow-backend-two.vercel.app
+- API Docs (Swagger): https://fixitnow-backend-two.vercel.app/api-docs
 - Postman Collection: [docs/FixItNow.postman_collection.json](./docs/FixItNow.postman_collection.json)
 
 ## Admin Credentials
@@ -147,7 +148,7 @@ All errors are sent in this format:
 
 Payment can be done only after the technician accepts the booking. Call `/api/payments/create` with `bookingId` and `provider` (`SSLCOMMERZ` or `STRIPE`). It will return a `paymentUrl`, open it in the browser and complete the payment. There is no frontend, so after paying the browser just shows the result as JSON. After the payment is done the booking status becomes `PAID` (check with GET `/api/bookings/:id`).
 
-I tested it with the SSLCommerz sandbox. Stripe is also added but it needs `STRIPE_SECRET_KEY` in the env to work.
+On the live server I used the SSLCommerz sandbox. Stripe is also added but it needs `STRIPE_SECRET_KEY` in the env to work.
 
 Stripe does not support BDT, so the amount is converted to USD (1 USD = 120 BDT).
 

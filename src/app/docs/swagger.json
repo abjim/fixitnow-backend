@@ -7,6 +7,9 @@
   },
   "servers": [
     {
+      "url": "https://fixitnow-backend-two.vercel.app"
+    },
+    {
       "url": "http://localhost:5000"
     }
   ],
