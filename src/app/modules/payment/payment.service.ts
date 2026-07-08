@@ -119,26 +119,10 @@ const createPayment = async (
 
   const transactionId = generateTransactionId();
 
-  // one booking has one payment, if customer try again same row is updated
-  const payment = await prisma.payment.upsert({
-    where: { bookingId: booking.id },
-    create: {
-      transactionId,
-      bookingId: booking.id,
-      customerId,
-      amount: booking.price,
-      provider: payload.provider,
-    },
-    update: {
-      transactionId,
-      provider: payload.provider,
-      status: PaymentStatus.PENDING,
-      gatewaySessionId: null,
-      gatewayPaymentId: null,
-      failReason: null,
-      paidAt: null,
-    },
-  });
+  // first create the gateway session, then save the payment.
+  // before it was saving first, so if stripe failed the old ssl transaction id was lost
+  let gatewaySessionId: string | undefined;
+  let paymentUrl: string | undefined;
 
   if (payload.provider === PaymentProvider.STRIPE) {
     const session = await StripeHelper.createCheckoutSession({
@@ -149,33 +133,43 @@ const createPayment = async (
       customerEmail: booking.customer.email,
     });
 
-    await prisma.payment.update({
-      where: { id: payment.id },
-      data: { gatewaySessionId: session.id },
+    gatewaySessionId = session.id;
+    paymentUrl = session.url ?? undefined;
+  } else {
+    const session = await SslCommerzHelper.initPayment({
+      transactionId,
+      amount: booking.price,
+      serviceTitle: booking.service.title,
+      customerName: booking.customer.name,
+      customerEmail: booking.customer.email,
+      customerPhone: booking.customer.phone,
+      customerAddress: booking.address,
     });
 
-    return {
-      paymentId: payment.id,
-      transactionId,
-      provider: payload.provider,
-      amount: booking.price,
-      paymentUrl: session.url,
-    };
+    gatewaySessionId = session.sessionkey;
+    paymentUrl = session.GatewayPageURL;
   }
 
-  const session = await SslCommerzHelper.initPayment({
-    transactionId,
-    amount: booking.price,
-    serviceTitle: booking.service.title,
-    customerName: booking.customer.name,
-    customerEmail: booking.customer.email,
-    customerPhone: booking.customer.phone,
-    customerAddress: booking.address,
-  });
-
-  await prisma.payment.update({
-    where: { id: payment.id },
-    data: { gatewaySessionId: session.sessionkey },
+  // one booking has one payment, if customer try again same row is updated
+  const payment = await prisma.payment.upsert({
+    where: { bookingId: booking.id },
+    create: {
+      transactionId,
+      bookingId: booking.id,
+      customerId,
+      amount: booking.price,
+      provider: payload.provider,
+      gatewaySessionId,
+    },
+    update: {
+      transactionId,
+      provider: payload.provider,
+      status: PaymentStatus.PENDING,
+      gatewaySessionId,
+      gatewayPaymentId: null,
+      failReason: null,
+      paidAt: null,
+    },
   });
 
   return {
@@ -183,7 +177,7 @@ const createPayment = async (
     transactionId,
     provider: payload.provider,
     amount: booking.price,
-    paymentUrl: session.GatewayPageURL,
+    paymentUrl,
   };
 };
 
