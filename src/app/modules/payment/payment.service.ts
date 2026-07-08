@@ -236,6 +236,14 @@ const confirmPayment = async (
     throw new AppError(400, 'Payment validation failed');
   }
 
+  // val_id must belong to this transaction, otherwise one val_id can be used for other payments
+  if (
+    validation.tran_id !== payment.transactionId ||
+    Number(validation.amount) < payment.amount
+  ) {
+    throw new AppError(400, 'Payment info does not match');
+  }
+
   return markPaymentAsCompleted(payment.transactionId, validation.bank_tran_id);
 };
 
