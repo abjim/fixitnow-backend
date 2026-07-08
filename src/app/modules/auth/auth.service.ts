@@ -129,6 +129,16 @@ const changePassword = async (
     throw new AppError(404, 'User not found');
   }
 
+  // demo accounts are used by everyone on the live server
+  const demoAccounts = [
+    'admin@fixitnow.com',
+    'customer@fixitnow.com',
+    'rakib@fixitnow.com',
+  ];
+  if (demoAccounts.includes(user.email)) {
+    throw new AppError(403, 'Password of demo account can not be changed');
+  }
+
   const isPasswordMatched = await bcrypt.compare(
     payload.oldPassword,
     user.password,

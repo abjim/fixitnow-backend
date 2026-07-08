@@ -81,6 +81,11 @@ const updateUserStatus = async (
     throw new AppError(403, 'Admin can not be banned');
   }
 
+  // demo accounts are used by everyone on the live server
+  if (['customer@fixitnow.com', 'rakib@fixitnow.com'].includes(user.email)) {
+    throw new AppError(403, 'Demo account can not be banned');
+  }
+
   const result = await prisma.user.update({
     where: { id: targetUserId },
     data: { status },

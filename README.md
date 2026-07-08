@@ -24,6 +24,8 @@ Other test accounts (from seed data):
 | Customer | customer@fixitnow.com | Customer@123 |
 | Technician | rakib@fixitnow.com | Tech@1234 |
 
+These demo accounts are shared on the live server, so their password can not be changed and they can not be banned. Register a new user if you want to test those.
+
 ## Technologies
 
 - Node.js
